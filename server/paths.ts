@@ -3,7 +3,7 @@ import path from 'node:path';
 
 export function expand(p: string): string {
   const t = p.trim();
-  const full = t === '~' ? homedir() : t.startsWith('~/') ? path.join(homedir(), t.slice(2)) : t;
+  const full = t === '~' ? homedir() : t.startsWith('~/') || t.startsWith('~' + path.sep) ? path.join(homedir(), t.slice(2)) : t;
   return path.resolve(homedir(), full);
 }
 

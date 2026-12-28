@@ -4,6 +4,7 @@ import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { buildSnapshot, officeDir, resumeCommand } from '../server/building.ts';
+import { expand, tilde } from '../server/paths.ts';
 import type { RawSession } from '../server/reader.ts';
 import { Store, type Saved } from '../server/store.ts';
 import { CAST } from '../shared/types.ts';
@@ -16,10 +17,19 @@ const session = (id: string, over: Partial<RawSession> = {}): RawSession => ({
 const saved = (over: Partial<Saved> = {}): Saved => ({ settings: { folders: [], roots: ['/dev'], napMinutes: 30, hideDays: 3 }, names: {}, seats: {}, cast: {}, ...over });
 
 test('a worktree joins the office of its workspace, and the closest root wins', () => {
-  assert.equal(officeDir('/dev/harbor/worktrees/x', ['/dev']), '/dev/harbor');
-  assert.equal(officeDir('/dev/me/tool/src', ['/dev', '/dev/me']), '/dev/me/tool');
-  assert.equal(officeDir('/dev', ['/dev']), '/dev');
-  assert.equal(officeDir('/developer/x', ['/dev']), '/developer/x');
+  // Real paths use the separator of this computer, so the test does too.
+  const office = (cwd: string, roots: string[]) => officeDir(path.normalize(cwd), roots.map(path.normalize));
+  assert.equal(office('/dev/harbor/worktrees/x', ['/dev']), path.normalize('/dev/harbor'));
+  assert.equal(office('/dev/me/tool/src', ['/dev', '/dev/me']), path.normalize('/dev/me/tool'));
+  assert.equal(office('/dev', ['/dev']), path.normalize('/dev'));
+  assert.equal(office('/developer/x', ['/dev']), path.normalize('/developer/x'));
+});
+
+test('a shortened home path expands back to the same folder', () => {
+  const folder = path.join(homedir(), '.claude');
+  assert.equal(expand(tilde(folder)), folder);
+  assert.equal(expand('~/.claude'), folder);
+  assert.equal(expand('~'), homedir());
 });
 
 test('two configs in one workspace share an office', () => {

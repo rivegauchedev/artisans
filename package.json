@@ -10,7 +10,7 @@
   "scripts": {
     "start": "vite build --logLevel warn && node server/index.ts",
     "dev": "node server/index.ts --dev",
-    "test": "node --test 'test/*.test.ts'",
+    "test": "node --test \"test/*.test.ts\"",
     "check": "svelte-check --tsconfig ./tsconfig.json"
   },
   "devDependencies": {
