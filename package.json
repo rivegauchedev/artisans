@@ -1,0 +1,27 @@
+{
+  "name": "artisans",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A pixel art office building that shows what your Claude Code agents are doing",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "vite build --logLevel warn && node server/index.ts",
+    "dev": "node server/index.ts --dev",
+    "test": "node --test 'test/*.test.ts'",
+    "check": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "devDependencies": {
+    "@fontsource/figtree": "^6.0.0",
+    "@fontsource/pixelify-sans": "^6.0.0",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@types/node": "^24.19.5",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
