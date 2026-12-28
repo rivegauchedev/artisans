@@ -89,11 +89,13 @@ function text(v: unknown): string {
   return v.trim();
 }
 
-/** Only answer pages served from this computer, so another website cannot read or change anything. */
-function isLocal(req: IncomingMessage): boolean {
-  const hosts = [`localhost:${port}`, `127.0.0.1:${port}`];
+const origins = [`http://localhost:${port}`, `http://127.0.0.1:${port}`];
+if (process.env.ARTISANS_ORIGIN) origins.push(new URL(process.env.ARTISANS_ORIGIN).origin);
+
+/** Only answer this computer and ARTISANS_ORIGIN, so another website cannot read or change anything. */
+function isAllowed(req: IncomingMessage): boolean {
   const { host, origin } = req.headers;
-  return hosts.includes(host ?? '') && (!origin || hosts.some((h) => origin === `http://${h}`));
+  return origins.some((o) => new URL(o).host === host) && (!origin || origins.includes(origin));
 }
 
 function json(res: ServerResponse, code: number, value: unknown): void {
@@ -140,8 +142,8 @@ function serveFile(res: ServerResponse, url: string): void {
 }
 
 const server = createServer(async (req, res) => {
-  if (!isLocal(req)) {
-    res.writeHead(403).end('Open this page at http://localhost');
+  if (!isAllowed(req)) {
+    res.writeHead(403).end(`Open this page at ${origins.join(' or ')}`);
     return;
   }
   const url = (req.url ?? '/').split('?')[0]!;

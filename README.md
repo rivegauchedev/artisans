@@ -32,7 +32,7 @@ When a subagent needs permission, its lead shows as blocked, because Claude Code
 
 ## Privacy
 
-The server only listens on this computer and only reads your Claude folders. Your settings, names and seats are saved in `~/.config/artisans/config.json`.
+The server only listens on this computer and only reads your Claude folders. To open it from other devices, put a proxy such as Tailscale Serve in front and set `ARTISANS_ORIGIN` to the address you will open, for example `ARTISANS_ORIGIN=https://my-pc.example.ts.net:4600 npm start`. There is no login, so anyone who can reach that address can see your sessions and change settings. Your settings, names and seats are saved in `~/.config/artisans/config.json`.
 
 It relies on files that Claude Code writes for its own use (`sessions/*.json` and `projects/**/subagents`). They are not a public format, so a Claude Code update may need a change in `server/reader.ts`.
 
